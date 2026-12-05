@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: oaljausi <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/26 18:08:58 by oaljausi          #+#    #+#             */
-/*   Updated: 2026/11/26 18:09:00 by oaljausi         ###   ########.fr       */
+/*   Created: 2026/12/05 13:56:27 by oaljausi          #+#    #+#             */
+/*   Updated: 2026/12/05 13:56:28 by oaljausi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,5 +69,13 @@ void	radix_sort(t_stack **a, t_stack **b, t_bench *bench)
 
 void	complex_alg(t_stack **a, t_stack **b, t_bench *bench)
 {
+	if (stack_size(*a) == 5 || stack_size(*a) == 3)
+	{
+		if (stack_size(*a) == 3)
+			when_3elems(a, b, bench);
+		else
+			when_5elems(a, b, bench);
+		return ;
+	}
 	radix_sort(a, b, bench);
 }

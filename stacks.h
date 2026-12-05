@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: oaljausi <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/26 18:06:25 by oaljausi          #+#    #+#             */
-/*   Updated: 2026/11/26 18:06:33 by oaljausi         ###   ########.fr       */
+/*   Created: 2026/12/05 13:58:30 by oaljausi          #+#    #+#             */
+/*   Updated: 2026/12/05 14:01:30 by oaljausi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,12 @@ typedef struct s_stack
 	int				rank;
 	struct s_stack	*next;
 }					t_stack;
+
+typedef struct s_chunk
+{
+	int				start;
+	int				end;
+}					t_chunk;
 
 // Stack operations
 void				sa(t_stack **a, t_bench *bench, int print);
@@ -77,8 +83,26 @@ void				strat_select(char *flag, t_stack **a, t_stack **b,
 void				simple_alg(t_stack **a, t_stack **b, t_bench *bench);
 void				medium_alg(t_stack **a, t_stack **b, t_bench *bench);
 void				complex_alg(t_stack **a, t_stack **b, t_bench *bench);
+void				simple_test(t_stack **a, t_stack **b, t_bench *bench);
 void				print_benchmark(t_bench *b);
 void				assign_ranks(t_stack *stack);
 void				print_ops(t_bench *bench);
 void				print_benchmark(t_bench *b);
+int					get_min_position(t_stack *stack);
+void				when_3elems(t_stack **a, t_stack **b, t_bench *bench);
+void				when_5elems(t_stack **a, t_stack **b, t_bench *bench);
+int					get_max(t_stack *stack);
+void				assign_ranks(t_stack *stack);
+void				push_one_chunk(t_stack **a, t_stack **b, t_chunk chunk,
+						t_bench *bench);
+void				set_chunk(t_chunk *chunk, int size, int chunk_size, int i);
+void				push_chunks(t_stack **a, t_stack **b, t_bench *bench);
+void				move_max_to_top(t_stack **b, int position, int size,
+						t_bench *bench);
+int					get_max_position(t_stack *b, int max);
+int					get_rank(t_stack *stack, int value);
+int					get_chunk_count(int size);
+int					get_chunk_size(int size);
+void				push_back(t_stack **a, t_stack **b, t_bench *bench);
+void				medium_alg(t_stack **a, t_stack **b, t_bench *bench);
 #endif

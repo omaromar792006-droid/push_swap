@@ -5,25 +5,12 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: oaljausi <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/26 18:12:39 by oaljausi          #+#    #+#             */
-/*   Updated: 2026/11/26 18:12:40 by oaljausi         ###   ########.fr       */
+/*   Created: 2026/12/05 13:56:10 by oaljausi          #+#    #+#             */
+/*   Updated: 2026/12/05 13:56:12 by oaljausi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "stacks.h"
-
-int	stack_size(t_stack *stack)
-{
-	int	count;
-
-	count = 0;
-	while (stack)
-	{
-		count++;
-		stack = stack->next;
-	}
-	return (count);
-}
 
 int	find_min(t_stack *stack)
 {
@@ -62,23 +49,11 @@ void	move_min_to_top(t_stack **a, int position, int size, t_bench *bench)
 {
 	int	i;
 
-	if (position <= size / 2)
+	i = size - position;
+	while (i)
 	{
-		i = 0;
-		while (position)
-		{
-			ra(a, bench, 1);
-			position--;
-		}
-	}
-	else
-	{
-		i = size - position;
-		while (i)
-		{
-			rra(a, bench, 1);
-			i--;
-		}
+		rra(a, bench, 1);
+		i--;
 	}
 }
 
@@ -87,6 +62,17 @@ void	simple_alg(t_stack **a, t_stack **b, t_bench *bench)
 	int	size;
 	int	position;
 
+	size = stack_size(*a);
+	if (size == 3)
+	{
+		when_3elems(a, b, bench);
+		return ;
+	}
+	if (size == 5)
+	{
+		when_5elems(a, b, bench);
+		return ;
+	}
 	while (*a)
 	{
 		size = stack_size(*a);
