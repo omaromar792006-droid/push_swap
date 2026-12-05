@@ -1,295 +1,118 @@
-*This project has been created as part of the 42 curriculum by
-ojamleh, oaljausi.*
-
-# Push_swap
-
-**Because Swap_push doesn't feel as natural.**
+*This project has been created as part of the 42 curriculum by ojamleh, oaljausi.*
 
 ## Description
 
-Push_swap is an algorithmic sorting project from the 42 curriculum,
-written in C.
-
-The objective is to sort a stack of unique integers in ascending order
-using two stacks (`a` and `b`) and a limited set of operations.
-
-Unlike traditional sorting algorithms, Push_swap does not directly
-rearrange elements in memory. Instead, it calculates a sequence of stack
-operations that sorts the input while minimizing the total number of
-operations.
-
-This project explores algorithmic complexity, optimization, data
-structures, and adaptive algorithm selection.
-
-### The Goal
-
--   Sort all integers in ascending order in stack `a`.
--   Use the smallest possible number of operations.
--   Keep stack `b` empty after sorting.
--   Implement four distinct sorting strategies with different complexity
-    classes.
--   Adapt the sorting strategy according to the initial disorder of the
-    input.
-
-## Algorithms
-
-This project implements four sorting strategies, each designed for a
-different complexity class.
-
-  -----------------------------------------------------------------------
-  Algorithm               Complexity              Description
-  ----------------------- ----------------------- -----------------------
-  Simple                  O(n²)                   Baseline sorting
-                                                  strategy
-
-  Medium                  O(n√n)                  Intermediate sorting
-                                                  strategy
-
-  Complex                 O(n log n)              Optimized sorting
-                                                  strategy
-
-  Adaptive                Depends on disorder     Selects a strategy
-                                                  based on input disorder
-  -----------------------------------------------------------------------
-
-### 1. Simple Algorithm --- O(n²)
-
-The simple algorithm provides a baseline sorting approach. It
-prioritizes straightforward logic and predictable behavior over
-operation efficiency.
-
-### 2. Medium Algorithm --- O(n√n)
-
-The medium algorithm is designed to provide a balance between
-implementation complexity and sorting performance. It aims to reduce
-unnecessary stack operations compared with the simple strategy.
-
-### 3. Complex Algorithm --- O(n log n)
-
-The complex algorithm is designed to handle larger inputs efficiently.
-It uses an optimized sorting strategy to reduce the number of operations
-required as the input size increases.
-
-### 4. Adaptive Algorithm
-
-The adaptive algorithm evaluates the initial disorder of stack `a`
-before performing any operations.
-
-The disorder is calculated using inversions. An inversion occurs
-whenever a larger number appears before a smaller number.
-
-`disorder = inversions / total_pairs`
-
-The adaptive algorithm uses the following thresholds:
-
-  Disorder               Selected strategy
-  ---------------------- -------------------
-  Less than 0.2          Simple
-  0.2 to less than 0.5   Medium
-  0.5 or greater         Complex
-
-These thresholds allow the program to choose a strategy according to how
-ordered the input already is.
-
-> Update this section if your final implementation uses different
-> thresholds or maps the disorder ranges to different strategies. Add a
-> detailed explanation of why these thresholds and algorithms were
-> chosen, and justify their complexity.
-
-## Available Operations
-
-  Operation   Description
-  ----------- ----------------------------------------
-  `sa`        Swap the first two elements of stack A
-  `sb`        Swap the first two elements of stack B
-  `ss`        Perform `sa` and `sb` simultaneously
-  `pa`        Push the top element of B onto A
-  `pb`        Push the top element of A onto B
-  `ra`        Rotate stack A upwards
-  `rb`        Rotate stack B upwards
-  `rr`        Perform `ra` and `rb` simultaneously
-  `rra`       Reverse rotate stack A
-  `rrb`       Reverse rotate stack B
-  `rrr`       Perform `rra` and `rrb` simultaneously
+`push_swap` is a C program that sorts a list of unique 32-bit signed integers in ascending order using two stacks (`a` and `b`) and a restricted set of stack operations (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`). The goal is to output the smallest possible sequence of operations to `stdout` while selecting an appropriate sorting strategy based on input size and initial disorder.
 
 ## Instructions
 
 ### Compilation
 
-Clone the repository:
+Compile the project with `make` (uses `cc` with `-Wall -Werror -Wextra`):
 
-``` bash
-git clone <REPOSITORY_URL>
-cd push_swap
 ```
+make        # Build push_swap
+make clean  # Remove object files
+make fclean # Remove object files and push_swap
+make re     # Rebuild from scratch
 
-Compile the project:
-
-``` bash
-make
-```
-
-Other Makefile commands:
-
-``` bash
-make clean
-make fclean
-make re
 ```
 
 ### Execution
 
-Run the program with a list of integers:
+```
+./push_swap [--bench] [--simple | --medium | --complex | --adaptive] <numbers...>
 
-``` bash
-./push_swap 4 67 3 87 23
 ```
 
-The program prints the sequence of operations required to sort the
-input.
+* `--simple`: Forces the $O(n^2)$ algorithm.
 
-### Selecting an Algorithm
+* `--medium`: Forces the $O(n\sqrt{n})$ algorithm.
 
-**Simple:**
+* `--complex`: Forces the $O(n \log n)$ algorithm.
 
-``` bash
-./push_swap --simple 4 67 3 87 23
+* `--adaptive`: Selects the algorithm dynamically based on the initial disorder (default when no selector flag is given).
+
+* `--bench`: Prints benchmark metrics (disorder percentage, selected strategy and complexity, total operations, and per-operation counts) to `stderr`.
+
+Examples:
+
 ```
-
-**Medium:**
-
-``` bash
+./push_swap 2 1 3 6 5 8
 ./push_swap --medium 4 67 3 87 23
+./push_swap --bench --complex 10 3 7 1 9 2
+
 ```
 
-**Complex:**
+## Algorithms
 
-``` bash
-./push_swap --complex 4 67 3 87 23
+### Disorder Metric
+
+Before executing any moves, `compute_disorder` (`disorder.c`) computes the inversion ratio of `stack_a`:
+
+```
+disorder = mistakes / total_pairs
+
 ```
 
-**Adaptive:**
+It returns `0.0` for an already sorted stack (or $n < 2$) and `1.0` for a reverse-sorted stack.
 
-``` bash
-./push_swap --adaptive 4 67 3 87 23
-```
+### Strategy Selection & Justification
 
-The adaptive strategy is selected by default when no strategy flag is
-provided:
+* **Simple (**$O(n^2)$ **— `simple_alg.c`)**: 
 
-``` bash
-./push_swap 4 67 3 87 23
-```
+*  Selection sort: It firstly searches for the smallest integer and pushes it ot stack b, doing this repeatedly sorts the integers in stack b and all thats left is to push them back to stack a. Ideal for small or nearly sorted inputs where minimal overhead beats divide-and-conquer setup.
 
-### Benchmark Mode
+* **Medium (**$O(n\sqrt{n})$ **— `medium_alg.c`)**: Rank-based chunk sort. Values are mapped to 0-based ranks and partitioned into $\lceil\sqrt{n}\rceil$ chunks (`get_chunk_count`). Each chunk is pushed to `stack_b`, then elements are extracted in descending order by rotating the maximum in `stack_b` to the top along the shortest path (`rb` or `rrb`) and pushing back (`pa`). For 3 or 5 elements, dedicated minimal routines (`when_3elems`, `when_5elems`) are used.
 
-The `--bench` flag displays performance information after sorting.
+  * **Complexity**: Pushing $\lceil\sqrt{n}\rceil$ chunks requires $O(n\sqrt{n})$ operations in the Push_swap model, using $O(n)$ space across stacks `a` and `b`.
 
-Example:
+* **Complex (**$O(n \log n)$ **— `complex_alg.c`)**: Bitwise LSB radix sort (`radix_sort`) on 0-based ranks (`0` to `n - 1`). For each bit from `0` to $\lceil\log_2 n\rceil - 1$, elements with a `0` bit are pushed to `stack_b` (`pb`) and elements with a `1` bit are rotated in `stack_a` (`ra`), then all elements are pushed back to `stack_a` (`pa`). Dedicated routines (`when_3elems`, `when_5elems`) handle 3 and 5 elements.
 
-``` bash
-./push_swap --bench --simple 4 67 3 87 23
-```
+  * **Complexity**: $\lceil\log_2 n\rceil$ passes with at most $2n$ operations per pass yields $O(n \log n)$ operations in the Push_swap model, using $O(n)$ space across stacks `a` and `b`.
 
-Benchmark information may include:
+* **Adaptive (`--adaptive`, default)**: Chooses the strategy from the initial disorder:
 
--   Initial disorder.
--   Selected algorithm and its complexity class.
--   Total number of operations.
--   Counts of individual operation types.
+  * `disorder < 0.2` (Low): Runs the $O(n^2)$ strategy, as few inversions require minimal moves without chunking or radix overhead.
 
-Benchmark information is expected on standard error so that the
-operation sequence remains on standard output.
+  * `0.2 <= disorder < 0.5` (Medium): Runs the $O(n\sqrt{n})$ chunk sort to balance operation count on partially ordered inputs.
 
-To display only benchmark information:
+  * `disorder >= 0.5` (High): Runs the $O(n \log n)$ radix sort to guarantee bounded operation growth on heavily disordered and large inputs.
 
-``` bash
-./push_swap --bench --simple 4 67 3 87 23 > /dev/null
-```
+## Contributions
 
-To count the generated operations:
+* **`ojamleh`**:
 
-``` bash
-./push_swap --simple 4 67 3 87 23 | wc -l
-```
+  * Program entry point, `--bench` mode tracking (`push_swap.c`)
 
-## Error Handling
+  * Input validation, integer overflow checks, duplicate detection, and stack population (`check.c`, `store_in_stack.c`)
 
-The program validates its input and handles invalid arguments,
-including:
+  * Linked-list stack management (`list_modif.c`) and disorder metric calculation (`disorder.c`)
 
--   Non-numeric arguments.
--   Integers outside the valid `int` range.
--   Duplicate numbers.
--   Invalid strategy selectors.
+  * Strategy selection dispatch (`strat_select.c`) and operation/benchmark output (`write.c`)
 
-In case of an error, the program prints `Error` to standard error.
+  * Stack operations: `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `sa`, `sb`, `ss` (`push.c`, `rotate.c`, `reverse_rotate.c`, `swap.c`)
 
-## Performance Targets
+  * Build configuration (`Makefile`) and header definitions (`stacks.h`)
 
-The subject defines the following performance benchmarks:
+* **`oaljausi`**:
 
-  -----------------------------------------------------------------------
-  Input size                Minimum   Good performance          Excellent
-                        requirement                           performance
-  -------------- ------------------ ------------------ ------------------
-  100 numbers           Below 2,000        Below 1,500          Below 700
+  * Simple $O(n^2)$ sorting algorithm (`simple_alg.c`)
 
-  500 numbers          Below 12,000        Below 8,000        Below 5,500
-  -----------------------------------------------------------------------
+  * Medium $O(n\sqrt{n})$ rank-based chunk sorting algorithm (`medium_alg.c`)
 
-These are the subject's targets, not measured results from this
-implementation. Add your own benchmark results after testing.
+  * Complex $O(n \log n)$ bitwise LSB radix sorting algorithm (`complex_alg.c`)
 
-## Project Structure
-
-The project is organized into separate source files and modules. Its
-main components include:
-
--   **Argument parsing:** Validates and processes input arguments.
--   **Stack management:** Handles stack creation, manipulation, and
-    memory management.
--   **Stack operations:** Implements the allowed Push_swap instructions.
--   **Disorder calculation:** Measures the initial disorder of stack A.
--   **Sorting algorithms:** Implements the four sorting strategies.
--   **Benchmarking:** Tracks operation counts and performance
-    information.
-
-Adjust this overview to match the final files and functions in the
-repository.
+  * Small-stack sorting routines (`when_3elems`, `when_5elems`)
 
 ## Resources
 
--   The 42 Push_swap subject provided with the project.
--   [Big-O notation and algorithm
-    analysis](https://www.geeksforgeeks.org/analysis-of-algorithms-big-o-analysis/)
--   [Data structures and
-    algorithms](https://www.geeksforgeeks.org/data-structures/)
+* 42 `push_swap` Subject (v1.2)
+
+* Big-O notation and asymptotic complexity analysis (Donald Knuth)
+
+* Chunk-based sorting and bitwise LSB radix sort references
 
 ### AI Usage
 
-AI tools were used as learning and development assistance throughout
-this project. They were used to:
-
--   Understand algorithmic concepts and complexity.
--   Explore sorting strategies and possible optimizations.
--   Understand C programming concepts.
--   Discuss debugging approaches.
--   Improve project documentation.
-
-Suggestions were reviewed, tested, and adapted during development. The
-contributors are responsible for understanding and being able to explain
-the submitted implementation.
-
-## Contributors
-
--   **\[42_LOGIN_1\]** --- \[Describe your contributions\].
--   **\[42_LOGIN_2\]** --- \[Describe your partner's contributions\].
-
-Both contributors should be able to explain and defend the project
-during evaluation.
-
-## License
-
-This project was created for educational purposes as part of the 42
-curriculum.
+AI was used to assist with drafting and structuring this `README.md` from the project source files and subject requirements.
